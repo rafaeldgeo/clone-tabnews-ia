@@ -22,6 +22,7 @@ Ainda não existe nada do TabNews em si (login, publicações, comentários, ban
 
 - Next.js 16.2.12 (App Router, JavaScript), com React e React DOM
 - react-confetti (animação de confete)
+- ESLint (`eslint-config-next/core-web-vitals`, flat config) e Prettier (padrões, integrado via `eslint-config-prettier`)
 - Node v24
 
 ## Estrutura
@@ -30,13 +31,18 @@ Ainda não existe nada do TabNews em si (login, publicações, comentários, ban
 - `app/confete.js`: Client Component com o confete (react-confetti carregado sob demanda)
 - `app/layout.js`: layout raiz e título
 - `app/globals.css`: estilos globais
-- `package.json`: scripts `dev`, `build` e `start`
+- `eslint.config.mjs`: configuração do ESLint
+- `.prettierrc` e `.prettierignore`: configuração do Prettier
+- `package.json`: scripts `dev`, `build`, `start`, `lint`, `format` e `format:check`
 
 ## Comandos
 
 - `npm run dev`: servidor de desenvolvimento em `http://localhost:3000` (no Codespaces, use a aba Portas)
 - `npm run build`: build de produção
 - `npm run start`: serve o build de produção
+- `npm run lint`: roda o ESLint
+- `npm run format`: formata os arquivos com o Prettier
+- `npm run format:check`: verifica a formatação sem alterar os arquivos
 
 ## Repositório
 

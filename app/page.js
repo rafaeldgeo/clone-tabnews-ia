@@ -39,7 +39,11 @@ export default async function Page() {
           ? "Não foi possível obter o total de conteúdos publicados agora."
           : `${total.toLocaleString("pt-BR")} conteúdos publicados no TabNews`}
       </p>
-      <a href="https://www.tabnews.com.br" target="_blank" rel="noopener noreferrer">
+      <a
+        href="https://www.tabnews.com.br"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Visite o TabNews oficial
       </a>
     </main>
