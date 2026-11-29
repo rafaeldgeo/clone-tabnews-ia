@@ -23,6 +23,7 @@ Ainda não existe nada do TabNews em si (login, publicações, comentários, ban
 - Next.js 16.2.12 (App Router, JavaScript), com React e React DOM
 - react-confetti (animação de confete)
 - ESLint (`eslint-config-next/core-web-vitals`, flat config) e Prettier (padrões, integrado via `eslint-config-prettier`)
+- Husky 9 e lint-staged 17: hook de pre-commit que roda ESLint (`--fix`, sem warnings) e Prettier (`--write`) nos arquivos em stage
 - Node v24
 
 ## Estrutura
@@ -33,6 +34,8 @@ Ainda não existe nada do TabNews em si (login, publicações, comentários, ban
 - `app/globals.css`: estilos globais
 - `eslint.config.mjs`: configuração do ESLint
 - `.prettierrc` e `.prettierignore`: configuração do Prettier
+- `.husky/pre-commit`: roda `npx lint-staged` (os hooks são instalados pelo script `prepare` no `npm install`)
+- `.lintstagedrc.json`: JS passa por `eslint --fix` e `prettier --write`; os demais arquivos, por `prettier --write --ignore-unknown`
 - `package.json`: scripts `dev`, `build`, `start`, `lint`, `format` e `format:check`
 
 ## Comandos
