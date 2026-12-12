@@ -53,10 +53,11 @@ afterAll(async () => {
 });
 
 describe("servidor de produção", () => {
-  it("a home retorna 200 e mostra “Em construção”", async () => {
+  it("a home retorna 200 e mostra “Em construção” no <h1>", async () => {
     const res = await fetch(url);
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("Em construção");
+    // O <title> também tem esse texto, então confere o <h1> especificamente.
+    expect(await res.text()).toMatch(/<h1[^>]*>Em construção<\/h1>/);
   });
 
   it("um endereço que não existe retorna 404", async () => {
