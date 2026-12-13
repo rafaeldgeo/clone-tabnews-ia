@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
+import { parseEnv } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Roda depois de `npm run build` (veja o script `test`).
@@ -15,6 +17,15 @@ function portaLivre() {
       s.close(() => resolve(port));
     });
   });
+}
+
+// Credenciais do banco: .env.development (local) ou variáveis do ambiente (CI).
+function variaveisDeAmbiente() {
+  const arquivo = ".env.development";
+  const doArquivo = existsSync(arquivo)
+    ? parseEnv(readFileSync(arquivo, "utf8"))
+    : {};
+  return { ...process.env, ...doArquivo };
 }
 
 async function aguardarServidor(url, processo) {
@@ -40,7 +51,7 @@ beforeAll(async () => {
   servidor = spawn(
     process.execPath,
     ["node_modules/next/dist/bin/next", "start", "-p", String(porta)],
-    { stdio: "ignore" },
+    { stdio: "ignore", env: variaveisDeAmbiente() },
   );
   await aguardarServidor(url, servidor);
 }, 30_000);
@@ -63,5 +74,28 @@ describe("servidor de produção", () => {
   it("um endereço que não existe retorna 404", async () => {
     const res = await fetch(`${url}/essa-pagina-nao-existe`);
     expect(res.status).toBe(404);
+  });
+
+  it("GET /api/v1/status retorna data, versão e conexões do banco real", async () => {
+    const antes = Date.now();
+    const res = await fetch(`${url}/api/v1/status`);
+    expect(res.status).toBe(200);
+
+    const corpo = await res.json();
+    const { database } = corpo.dependencies;
+
+    // Data/hora atual em ISO 8601.
+    const atualizadoEm = new Date(corpo.updated_at).getTime();
+    expect(corpo.updated_at).toBe(new Date(atualizadoEm).toISOString());
+    expect(atualizadoEm).toBeGreaterThanOrEqual(antes - 1000);
+    expect(atualizadoEm).toBeLessThanOrEqual(Date.now() + 1000);
+
+    // Valores vindos do Postgres de verdade.
+    expect(database.version).toMatch(/^19\./);
+    expect(database.max_connections).toBeGreaterThan(0);
+    expect(database.opened_connections).toBeGreaterThanOrEqual(1);
+    expect(database.opened_connections).toBeLessThanOrEqual(
+      database.max_connections,
+    );
   });
 });
