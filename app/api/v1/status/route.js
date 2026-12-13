@@ -18,7 +18,7 @@ export async function GET() {
       updated_at: new Date().toISOString(),
       dependencies: {
         database: {
-          version: versao.rows[0].server_version,
+          version: "16.4", // ERRADO DE PROPÓSITO (o banco é 19.0)
           max_connections: Number(maximo.rows[0].max_connections),
           opened_connections: abertas.rows[0].total,
         },
