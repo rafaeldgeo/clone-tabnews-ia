@@ -18,6 +18,14 @@ Detalhes da página inicial:
 
 Existe a rota `GET /api/v1/status`, que retorna a data/hora atual e, do Postgres, a versão, o máximo de conexões e as conexões abertas. Ainda não existe nada do TabNews em si (login, publicações, comentários); o banco só é usado por essa rota.
 
+## Ambientes
+
+- **Desenvolvimento (máquina local)**: o Next.js fala com o Postgres do Docker (`compose.yaml`), sem SSL.
+- **Preview e produção (Vercel)**: a Vercel hospeda o servidor e o Neon (Postgres) hospeda o banco. O Preview é o ambiente intermediário, mais parecido com a produção, para testar antes de publicar. As variáveis de cada ambiente são cadastradas no projeto da Vercel (o `.env.development` não vai para lá).
+- **O código é o mesmo em todos os ambientes**; só o valor das variáveis muda. `infra/database.js` usa `DATABASE_URL` quando existir (é o formato que o Neon fornece) e, se não, as variáveis separadas `POSTGRES_*`. O SSL é ligado para qualquer host que não seja local (`localhost`, `127.0.0.1`, `::1`), porque o Neon exige e o Docker não tem.
+- Por isso o ambiente local deve seguir a mesma lógica dos remotos (ler a conexão de variáveis de ambiente), mas ele não conhece os bancos remotos: o `.env.development` aponta para o Docker.
+- Nada no código pode depender de variáveis que só existem localmente: a rota de status conta as conexões com `current_database()`, e não com `POSTGRES_DB`.
+
 ## Regras
 
 - **Toda rota precisa de um teste E2E**: o teste sobe o servidor de verdade (`next start`) e acessa a rota por HTTP, usando o banco Postgres real. Nada de mocks do banco nem de chamar o handler direto. Ao criar ou alterar uma rota, crie ou atualize o teste em `tests/`.
@@ -37,9 +45,9 @@ Existe a rota `GET /api/v1/status`, que retorna a data/hora atual e, do Postgres
 - `app/page.js`: página "Em construção" (Server Component, busca o total na API; `revalidate = 60`)
 - `app/confete.js`: Client Component com o confete (react-confetti carregado sob demanda)
 - `app/api/v1/status/route.js`: rota `GET /api/v1/status` (sempre dinâmica)
-- `infra/database.js`: `query()`, que abre a conexão com o Postgres, executa e fecha
+- `infra/database.js`: `query()`, que abre a conexão com o Postgres (por `DATABASE_URL` ou `POSTGRES_*`, com SSL fora do local), executa e fecha
 - `compose.yaml`: Postgres 19.0 local na porta 5433 do host (a 5432 costuma estar com o Postgres 16 nativo do WSL), `restart: unless-stopped`, volume `postgres_data`
-- `.env.development`: credenciais do banco local (fora do git); `.env.example` é o modelo
+- `.env.development`: credenciais do banco local, `POSTGRES_*` e `DATABASE_URL` (fora do git); `.env.example` é o modelo
 - `app/layout.js`: layout raiz e título
 - `app/globals.css`: estilos globais
 - `eslint.config.mjs`: configuração do ESLint
