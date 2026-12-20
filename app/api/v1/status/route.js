@@ -9,8 +9,7 @@ export async function GET() {
       query("SHOW server_version;"),
       query("SHOW max_connections;"),
       query(
-        "SELECT count(*)::int AS total FROM pg_stat_activity WHERE datname = $1;",
-        [process.env.POSTGRES_DB],
+        "SELECT count(*)::int AS total FROM pg_stat_activity WHERE datname = current_database();",
       ),
     ]);
 
