@@ -14,6 +14,26 @@ jobs:
   vitest:
     name: Vitest
     runs-on: ubuntu-latest
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: tabnews
+      POSTGRES_PASSWORD: senha-do-ci
+      POSTGRES_DB: tabnews
+    services:
+      postgres:
+        image: postgres:19.0
+        env:
+          POSTGRES_USER: tabnews
+          POSTGRES_PASSWORD: senha-do-ci
+          POSTGRES_DB: tabnews
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tabnews"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
