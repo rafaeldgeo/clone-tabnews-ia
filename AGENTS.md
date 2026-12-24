@@ -29,6 +29,8 @@ Existe a rota `GET /api/v1/status`, que retorna a data/hora atual e, do Postgres
 ## Regras
 
 - **Toda rota precisa de um teste E2E**: o teste sobe o servidor de verdade (`next start`) e acessa a rota por HTTP, usando o banco Postgres real. Nada de mocks do banco nem de chamar o handler direto. Ao criar ou alterar uma rota, crie ou atualize o teste em `tests/`.
+- **Seguir o GitHub flow**: toda mudança parte da `main` atualizada (`git checkout main` e `git pull --ff-only origin main`), em uma branch nova, e chega à `main` por pull request. Nada de commit direto na `main`.
+- **Depois do merge, apagar a branch local e a remota**: volte para a `main`, atualize-a e apague a branch (`git branch -d <branch>` e `git push origin --delete <branch>`, ou `gh pr merge --delete-branch`).
 
 ## Stack
 
