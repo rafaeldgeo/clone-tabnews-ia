@@ -40,7 +40,7 @@ Existe a rota `GET /api/v1/status`, que retorna a data/hora atual e, do Postgres
 - Vitest (testes em `tests/`, config em `vitest.config.mjs`) e `@vitest/eslint-plugin` (regras do Vitest no ESLint, só em `tests/`)
 - Husky 9 e lint-staged 17: hook de pre-commit que roda ESLint (`--fix`, sem warnings) e Prettier (`--write`) nos arquivos em stage
 - Postgres 19.0 em Docker (`compose.yaml`), acessado com `pg` (`infra/database.js`)
-- Node v24
+- Node 26 (fixado em `engines` do `package.json`; `.nvmrc` e o CI leem essa versão)
 
 ## Estrutura
 
